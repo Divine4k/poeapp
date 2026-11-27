@@ -28,7 +28,7 @@ const { webFetch } = require('./http');
 const { SharedItems } = require('./shared');
 const { Cloud } = require('./cloud');
 const tracker = require('./tracker');
-const { SnapshotStore, SessionArchive, markCarried, recheckCells } = require('./core/store');
+const { SnapshotStore, SessionArchive, markCarried, recheckCells, cleanName } = require('./core/store');
 const { Backlog } = require('./core/inventory/backlog');
 const { checkMessage, noteMessage, tradeMessage } = require('./core/checkMessage');
 const { TradeBook, chatCommand, nextAction, autoSteps, overlayAllowed, overlayBounds, placementFromRect, DEFAULT_MESSAGES, LABELS } = require('./core/trade');
@@ -289,8 +289,9 @@ function strategyOf(saved) {
 function closeSession() {
   session.endRun();
   try {
-    const saved = archive && archive.save(session.summary(prices), Date.now(), { strategyId: config.activeStrategy });
+    const saved = archive && archive.save(session.summary(prices), Date.now(), { strategyId: config.activeStrategy, name: config.sessionName || '' });
     session.reset(); syncLedger();
+    if (config.sessionName) applyConfig({ sessionName: '' }); // the next session starts without a name
     if (saved) syncCloud();
     return saved ? 'saved' : 'empty';
   } catch (e) {
@@ -3077,6 +3078,11 @@ const actions = {
   },
   deleteSession: (a) => {
     if (archive) dropSession(a.id);
+  },
+  // id 'current' names the running session; any other id a saved one. An empty name clears it.
+  renameSession: (a) => {
+    if (a.id === 'current') { applyConfig({ sessionName: cleanName(a.name) }); return; }
+    if (!archive || !archive.rename(String(a.id || ''), a.name)) diag.count('button: renameSession not done, no such session');
   },
   addLoot: (a) => {
     if (!session.current && !a.runId) { session.startRun({ name: 'Manual run', loadout: config.loadout }); syncLedger(); }

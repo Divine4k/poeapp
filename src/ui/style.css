@@ -293,6 +293,9 @@ button.chip.bad:hover { box-shadow: inset 0 0 0 1px var(--blood); }
 .session-strip button { flex: 0 0 auto; height: 26px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--ash); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .session-strip button:hover { color: var(--bone); background: transparent; }
 .session-strip button[aria-selected=true] { color: var(--bone); background: var(--raise); box-shadow: inset 0 0 0 1px var(--line2); }
+.session-strip .sess-name { flex: 0 0 auto; width: 190px; height: 26px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--raise); color: var(--bone); font: inherit; font-size: 12px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--gold); outline: none; }
+.session-acts { display: inline-flex; gap: 14px; flex: 0 0 auto; }
+.session-note .link.danger { color: var(--blood); }
 .strip-hint { margin: 0; align-self: center; font-size: 12.5px; color: var(--ash); white-space: normal; }
 #btn-new-session { flex: 0 0 auto; color: var(--ash); font-size: 12px; }
 #btn-new-session[hidden] { display: none; }

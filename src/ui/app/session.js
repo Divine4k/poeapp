@@ -166,18 +166,47 @@ function renderStrategies() {
 
 // The right half: the sessions of the strategy being looked at.
 let runsShown = null;
+// The session whose chip is a name field right now ('current' or a saved id), from a double-click
+// on the chip or its Rename link. Enter or leaving the field keeps the name, Escape drops it.
+let sessEdit = null;
+const sessDate = (x) => `${dayOf(x.startedAt)} ${clock(x.startedAt)}`;
+function sessRename(id) {
+  sessEdit = id; renderSession();
+  const f = $('sess-name');
+  if (f) { f.focus(); f.select(); }
+}
+function sessRenamed(keep) {
+  const f = $('sess-name'), id = sessEdit;
+  if (!id) return;
+  sessEdit = null;
+  if (keep && f) {
+    const name = f.value.replace(/\s+/g, ' ').trim().slice(0, 60);
+    // shown at once; the main process saves it and sends the same back
+    if (id === 'current') state.config.sessionName = name;
+    else {
+      const e = (state.sessions || []).find((x) => x.id === id);
+      if (e) e.name = name;
+      if (saved.get(id)) saved.get(id).name = name;
+    }
+    act({ type: 'renameSession', id, name });
+  }
+  renderSession();
+}
 function renderSession() {
   const list = (state.sessions || []).filter((x) => x.strategyId === stratSel);
   const running = stratSel === state.config.activeStrategy;
   if (sessionSel === 'current' ? !running : !list.some((x) => x.id === sessionSel)) sessionSel = running ? 'current' : (list[0] ? list[0].id : null);
   const live = state.summary;
-  const chip = (id, title, t, divine) => `<button type="button" role="tab" data-session="${esc(id)}" aria-selected="${id === sessionSel}" title="${esc(`${mapsWord(t.maps)}, ${fmtValue(t.net, divine)} net`)}">${esc(title)}</button>`;
+  const chip = (id, title, t, divine) => (id === sessEdit
+    ? `<input class="sess-name" id="sess-name" maxlength="60" value="${esc(title)}" aria-label="Session name" placeholder="Name this session">`
+    : `<button type="button" role="tab" data-session="${esc(id)}" aria-selected="${id === sessionSel}" title="${esc(`${mapsWord(t.maps)}, ${fmtValue(t.net, divine)} net. Double-click to rename`)}">${esc(title)}</button>`);
   $('btn-new-session').hidden = !running; // only the strategy being run has a session to close
   const strip = $('session-strip');
   const stripWas = htmlShown.get(strip);
   const left = strip.scrollLeft;
-  setHtml(strip, (running ? chip('current', 'This session', live.totals, live.divine) : '')
-    + list.map((x) => chip(x.id, `${dayOf(x.startedAt)} ${clock(x.startedAt)}`, x.totals, x.divine)).join('')
+  // while a name is being typed the strip is left alone, so a state update cannot wipe the field
+  if (!(sessEdit && $('sess-name'))) setHtml(strip, (running ? chip('current', state.config.sessionName || 'This session', live.totals, live.divine) : '')
+    + list.map((x) => chip(x.id, x.name || sessDate(x), x.totals, x.divine)).join('')
     + (list.length || running ? '' : '<p class="strip-hint">Nothing has been run under this strategy yet. Press Run this one and your maps are counted here.</p>'));
   if (htmlShown.get(strip) !== stripWas) strip.scrollLeft = left;
 
@@ -191,11 +220,15 @@ function renderSession() {
       api.savedSession(id).then((x) => { if (x) { saved.set(id, x); renderSession(); } });
       return;
     }
-    head = `<p class="session-note"><span>Saved session, ${esc(dayOf(sum.startedAt))} ${clock(sum.startedAt)} to ${clock(sum.endedAt)}. ${fmtTime(playMsOf(sum.totals))} played, values as they were then${sum.divine ? ` (1 Divine = ${Math.round(sum.divine)}c)` : ''}.</span>
-        <button type="button" class="link" data-act="deleteSession" data-id="${esc(sum.id)}" data-confirm="Delete this saved session? This cannot be undone.">Delete session</button></p>`;
+    const named = (state.sessions || []).find((x) => x.id === sum.id);
+    const name = (named && named.name) || sum.name || '';
+    head = `<p class="session-note"><span>${name ? `${esc(name)}: saved` : 'Saved session'}, ${esc(dayOf(sum.startedAt))} ${clock(sum.startedAt)} to ${clock(sum.endedAt)}. ${fmtTime(playMsOf(sum.totals))} played, values as they were then${sum.divine ? ` (1 Divine = ${Math.round(sum.divine)}c)` : ''}.</span>
+        <span class="session-acts"><button type="button" class="link" data-sess-rename="${esc(sum.id)}">Rename</button>
+        <button type="button" class="link danger" data-act="deleteSession" data-id="${esc(sum.id)}" data-confirm="Delete ${esc(name ? `"${name}"` : 'this saved session')}? Its maps and their pictures go too. This cannot be undone.">Delete</button></span></p>`;
   } else if (live.runs.length) {
     head = `<p class="session-note"><span>${mapsWord(live.runs.length)} since ${clock(live.runs[0].startedAt)}</span>
-        <button type="button" class="link" data-act="recheckMaps" title="Looks at the saved inventory pictures of this session's maps again with the items known now, and corrects loot that was counted under a wrong name or not recognised at the time">Re-check items</button></p>`;
+        <span class="session-acts"><button type="button" class="link" data-sess-rename="current">Rename</button>
+        <button type="button" class="link" data-act="recheckMaps" title="Looks at the saved inventory pictures of this session's maps again with the items known now, and corrects loot that was counted under a wrong name or not recognised at the time">Re-check items</button></span></p>`;
   }
   setHtml($('session-head'), head);
   setHtml($('totals'), totalsHtml(sum.totals, sum.divine, sum.runs, sum === live && live.clock ? live.clock : null));

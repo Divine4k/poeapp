@@ -150,6 +150,7 @@ class SessionArchive {
     const first = summary.runs[0].startedAt;
     const entry = {
       ...extra,
+      ...(extra.name !== undefined ? { name: cleanName(extra.name) } : {}),
       id: `${first.toString(36)}-${endedAt.toString(36)}`,
       startedAt: first, endedAt, divine: summary.divine || 0, totals: summary.totals,
       runs: summary.runs.map((r) => ({ ...r, seen: undefined, segmentStart: null, endedAt: r.endedAt || endedAt })),
@@ -168,7 +169,21 @@ class SessionArchive {
     this.index = this.list().filter((x) => x.id !== id);
     return s ? s.runs.map((r) => r.id) : [];
   }
+
+  // Gives a saved session a name of its own (an empty name goes back to its date). Returns false
+  // when there is no such session.
+  rename(id, name) {
+    const s = this.get(id);
+    if (!s) return false;
+    s.name = cleanName(name);
+    writeFile(this.file(id), s);
+    const e = this.list().find((x) => x.id === id);
+    if (e) e.name = s.name;
+    return true;
+  }
 }
+// A session's name as the owner typed it: one line, at most 60 characters.
+const cleanName = (name) => String(name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
 
 // Time spent per map name, so the Mapping page can say how long a map usually takes you.
 // Maps under half a minute (opened and left at once) would only pull the usual time down.
@@ -182,6 +197,6 @@ function mapTimes(runs) {
   }
   return out;
 }
-const brief = (s) => ({ id: s.id, strategyId: s.strategyId || null, startedAt: s.startedAt, endedAt: s.endedAt, divine: s.divine, totals: s.totals, mapTimes: mapTimes(s.runs) });
+const brief = (s) => ({ id: s.id, name: s.name || '', strategyId: s.strategyId || null, startedAt: s.startedAt, endedAt: s.endedAt, divine: s.divine, totals: s.totals, mapTimes: mapTimes(s.runs) });
 
-module.exports = { recheckCells, SnapshotStore, SessionArchive, markCarried, mapTimes, MAX_TRIPS };
+module.exports = { recheckCells, SnapshotStore, SessionArchive, markCarried, mapTimes, cleanName, MAX_TRIPS };

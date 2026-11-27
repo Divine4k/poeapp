@@ -37,6 +37,8 @@ document.addEventListener('click', (e) => {
   const ot = e.target.closest('[data-open-trip]');
   if (ot) { openTrips.add(ot.dataset.openTrip); renderSession(); return; }
   if (e.target.closest('[data-inv-photo]')) { setInvPhoto(!invPhoto); renderNow(); renderSession(); return; }
+  const rn = e.target.closest('[data-sess-rename]');
+  if (rn) { sessRename(rn.dataset.sessRename); return; }
   const pick = e.target.closest('[data-session]');
   if (pick) { sessionSel = pick.dataset.session; expanded = null; renderSession(); return; }
   if (e.target.closest('[data-allitems]')) { allItems = !allItems; renderSession(); return; }
@@ -53,3 +55,16 @@ $('btn-side-update').addEventListener('click', () => {
   updPressed = Date.now(); renderUpdate();
   act({ type: 'checkUpdate' });
 });
+
+// Session names: double-click a chip to rename it; in the field Enter keeps, Escape drops, and
+// leaving it keeps.
+$('session-strip').addEventListener('dblclick', (e) => {
+  const c = e.target.closest('[data-session]');
+  if (c) sessRename(c.dataset.session);
+});
+$('session-strip').addEventListener('keydown', (e) => {
+  if (e.target.id !== 'sess-name') return;
+  if (e.key === 'Enter') { e.preventDefault(); sessRenamed(true); }
+  else if (e.key === 'Escape') { e.preventDefault(); sessRenamed(false); }
+});
+$('session-strip').addEventListener('focusout', (e) => { if (e.target.id === 'sess-name') sessRenamed(true); });

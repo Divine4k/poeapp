@@ -27,6 +27,7 @@ const DEFAULT_CONFIG = {
   // What you are farming: each has a name and an atlas tree link, and its own sessions.
   strategies: [{ id: 'default', name: 'Default', atlasUrl: '' }],
   activeStrategy: 'default',
+  sessionName: '', // the running session's own name, kept with it when it is saved
   // Saved stash searches, [{ name, text }]: a click in their menu puts the text in the game's stash search box.
   stashSearches: [],
   tradeSearches: [], // the Trade page's saved searches, [{ name, form }] (core/tradeFind.js)

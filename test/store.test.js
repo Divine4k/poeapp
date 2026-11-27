@@ -111,3 +111,17 @@ test('sessions: time per map name leaves out maps left at once', () => {
   ]), { Strand: { n: 2, ms: 420_000 }, Mesa: { n: 1, ms: 60_000 } });
   assert.deepEqual(mapTimes(undefined), {});
 });
+
+test('a saved session can be renamed, and the name stays with it', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sessions-'));
+  const a = new SessionArchive(dir);
+  const run = { id: 'r1', name: 'Dunes', startedAt: 1000, endedAt: 2000, loot: [] };
+  const s = a.save({ runs: [run], totals: { maps: 1, net: 5 }, divine: 200 }, 3000, { name: '  Juiced   Dunes ' });
+  assert.equal(a.list()[0].name, 'Juiced Dunes');
+  assert.equal(a.rename(s.id, 'Strand farm'), true);
+  assert.equal(a.get(s.id).name, 'Strand farm');
+  assert.equal(new SessionArchive(dir).list()[0].name, 'Strand farm');
+  assert.equal(a.rename(s.id, ''), true);
+  assert.equal(a.list()[0].name, '');
+  assert.equal(a.rename('nope', 'x'), false);
+});
