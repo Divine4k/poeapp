@@ -2443,6 +2443,8 @@ function findView() {
     site: { in: tradeSite.in, name: tradeSite.name, window: !!tradeLoginWin },
     live: liveView(),
     canType: !!hook && watch.running,
+    // pictures of the currencies the results are priced in
+    coins: coinIcons([...(l ? l.shown : []), ...liveFeed]),
     last: l ? {
       mode: l.mode, form: l.form, name: l.name, total: l.total, at: l.at, url: l.url, unknown: l.unknown, left: Math.max(0, l.ids.length - l.shown.length), error: l.error || '',
       listings: l.shown.map((x) => ({ ...x, asked: l.asked[x.id] || 0, travel: tradeSite.in && !!(l.tokens.get(x.id.split('#')[0]) || {}).hideout })),

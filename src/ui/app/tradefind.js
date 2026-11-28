@@ -15,7 +15,7 @@ const tf = {
   form: TF_BLANK(),
   view: null,      // what the main process last answered (findView)
   lists: null,     // { groups, from, statGroups, sellers, bulkSellers, kinds }, asked for once
-  asked: false, busy: '', error: '', open: '', // open: the listing unfolded
+  asked: false, busy: '', error: '',
   rev: 0, drawn: '', formKey: '', footKey: '', liveKey: '',
   show: 'search',  // the right side: 'search' (the last search) or 'live' (the live feed)
   feedSeen: 0,     // newest live listing already told with a sound
@@ -225,16 +225,9 @@ function tfDrawLive() {
   box.hidden = !html;
 }
 
-// The whole item, unfolded under its listing (0.70): on the left what the item is (marks,
-// sockets, every property with the raised ones lit, damage per second, requirements); on the
-// right every modifier in the game's order with its tier, the range it rolls in and its name,
-// then how many prefixes and suffixes it has and the seller's note.
+// Headings for the kinds of modifier, and socket colours by the letter the game writes.
 const TF_GROUP = { enchant: 'Enchant', scourge: 'Scourge', implicit: 'Implicit', fractured: 'Modifiers', explicit: 'Modifiers', crafted: 'Modifiers', crucible: 'Crucible', veiled: 'Veiled' };
 const TF_SOCK = { R: 'r', G: 'g', B: 'b', W: 'w', A: 'a', D: 'd' };
-function tfSocketsHtml(text) {
-  if (!text) return '';
-  return `<span class="tf-socks" title="Sockets ${esc(text)}">${text.split(' ').map((grp) => `<span class="grp">${grp.split('-').map((c) => `<i class="s-${TF_SOCK[c] || 'w'}"></i>`).join('<b></b>')}</span>`).join('')}</span>`;
-}
 // The tier and the kind of affix, each in a column of its own, in plain words (the owner: tiers
 // shown separately, not with colour).
 function tfTierHtml(m) {
@@ -242,31 +235,44 @@ function tfTierHtml(m) {
   const tip = has ? `${m.parts ? `Two modifiers: ${m.parts.map((x) => `${x.side || 'tier'} ${x.tier} ${x.name}`).join(' and ')}` : ''}${m.level ? `${m.parts ? '; ' : ''}from item level ${m.level}` : ''}` : '';
   return `<span class="tf-side">${m.side ? (m.side === 'prefix' ? 'Prefix' : 'Suffix') : ''}</span><span class="tf-tier${has && +m.tier <= 2 ? ` t${+m.tier}` : ''}"${tip ? ` title="${esc(tip)}"` : ''}>${has ? `T${esc(m.tier)}` : ''}</span>`;
 }
-function tfDetailHtml(l) {
-  const d = l.detail || {};
-  const marks = (d.influences || []).map((x) => `<span class="tf-mark infl">${esc(x)}</span>`).concat((d.flags || []).map((x) => `<span class="tf-mark${x === 'Corrupted' ? ' bad' : x === 'Fractured' || x === 'Synthesised' ? ' gold' : ''}">${esc(x)}</span>`)).join('');
-  const props = (d.props || []).map(([k, v, up]) => `<div class="tf-pr"><span>${esc(k)}</span><b class="${up ? 'up' : ''}"${up ? ' title="Raised by the item\'s own modifiers"' : ''}>${esc(v)}</b></div>`).join('');
-  const dps = d.dps ? `<div class="tf-pr dps"><span>Damage per second</span><b>${esc(d.dps.dps)}</b></div><div class="tf-pr sub"><span>Physical · Elemental${d.dps.cdps ? ' · Chaos' : ''}</span><b>${esc(d.dps.pdps)} · ${esc(d.dps.edps)}${d.dps.cdps ? ` · ${esc(d.dps.cdps)}` : ''}</b></div>` : '';
-  const reqs = (d.reqs || []).length ? `<p class="tf-req">Requires ${d.reqs.map(([k, v]) => `${esc(k)} <b>${esc(v)}</b>`).join(', ')}</p>` : '';
+// The item's picture as the game shows it, with its sockets and their links drawn over it, the
+// same drawing as the price check window's (check.js). sockets: "R-R-G B" as the game writes them.
+const TF_SOCKET_ORDER = { 1: [[0, 0], [0, 1], [0, 2], [0, 3]], 2: [[0, 0], [1, 0], [1, 1], [0, 1], [0, 2], [1, 2]] };
+function tfArtHtml(l) {
+  const w = Math.min(2, l.w || 1), h = Math.min(4, l.h || 1);
+  let sk = '';
+  if (l.sockets) {
+    const cols = w >= 2 ? 2 : 1, list = [];
+    for (const g of l.sockets.split(' ')) g.split('-').forEach((c, i) => list.push({ c: (TF_SOCK[c] || 'w'), linked: i > 0 }));
+    const order = TF_SOCKET_ORDER[cols].slice(0, list.length);
+    const rows = Math.max(...order.map((p) => p[1])) + 1, at = new Map(order.map((p, i) => [`${p[0]},${p[1]}`, i]));
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const i = at.get(`${x},${y}`);
+      if (i === undefined) { sk += '<i class="none"></i>'; continue; }
+      let cls = `s-${list[i].c}`;
+      const next = list[i + 1], to = order[i + 1];
+      if (next && next.linked) cls += to[1] === y ? (to[0] > x ? ' lr' : ' ll') : ' ld';
+      sk += `<i class="${cls}"></i>`;
+    }
+    sk = `<span class="tf-sk c${cols}">${sk}</span>`;
+  }
+  return `<span class="tf-art w${w} h${h}"${l.sockets ? ` title="Sockets ${esc(l.sockets)}"` : ''}>${l.icon ? `<img src="${esc(l.icon)}" alt="" loading="lazy">` : ''}${sk}</span>`;
+}
+// A currency's picture, or its name where the picture is not known.
+function tfCoin(id, coins) {
+  const url = coins && coins[id];
+  return url ? `<img class="tf-coin" src="${esc(url)}" alt="${esc(id)}" title="${esc(id)}">` : `<span class="tf-cw">${esc(id)}</span>`;
+}
+// Every modifier in the game's order, Prefix/Suffix and its tier in columns of their own.
+function tfModsHtml(d) {
   let group = '';
-  const mods = (d.mods || []).map((m) => {
+  return (d.mods || []).map((m) => {
     const g = TF_GROUP[m.kind] || 'Modifiers';
-    const head = g !== group ? `<p class="tf-mh">${esc(g)}</p>` : '';
+    const head = g !== group && g !== 'Modifiers' ? `<p class="tf-mh">${esc(g)}</p>` : (g !== group && group ? '<p class="tf-mh">Modifiers</p>' : '');
     group = g;
     const tag = m.kind === 'crafted' ? 'crafted' : m.kind === 'fractured' ? 'fractured' : '';
     return `${head}<div class="tf-mod k-${esc(m.kind)}${m.cont ? ' cont' : ''}"${m.raw ? ` title="${esc(m.raw)}"` : ''}>${m.cont ? '<span class="tf-side"></span><span class="tf-tier"></span>' : tfTierHtml(m)}<span class="tf-mt">${esc(m.text)}${tag ? ` <small>${tag}</small>` : ''}</span><span class="tf-mr">${m.range ? esc(m.range) : ''}</span><span class="tf-mn">${m.name ? esc(m.name) : ''}</span></div>`;
   }).join('');
-  const a = d.affixes;
-  const affix = a ? `<p class="tf-aff">Prefixes <b>${a.prefixes} of ${a.max}</b> · Suffixes <b>${a.suffixes} of ${a.max}</b>${a.prefixes < a.max || a.suffixes < a.max ? ` <span class="open">· open: ${[a.prefixes < a.max ? `${a.max - a.prefixes} prefix${a.max - a.prefixes > 1 ? 'es' : ''}` : '', a.suffixes < a.max ? `${a.max - a.suffixes} suffix${a.max - a.suffixes > 1 ? 'es' : ''}` : ''].filter(Boolean).join(', ')}</span>` : ''}</p>` : '';
-  return `<div class="tf-detail">
-    <div class="tf-dl">
-      <p class="tf-dn">${d.name ? `<b>${esc(d.name)}</b>` : ''}<span>${esc(d.base || '')}</span></p>
-      <p class="tf-ds">${esc([d.rarity ? d.rarity.charAt(0).toUpperCase() + d.rarity.slice(1) : '', d.ilvl ? `item level ${d.ilvl}` : '', d.stack ? `stack of ${d.stack}` : ''].filter(Boolean).join(' · '))}${tfSocketsHtml(d.sockets || l.sockets)}</p>
-      ${marks ? `<p class="tf-marks">${marks}</p>` : ''}
-      ${props || dps ? `<div class="tf-props">${props}${dps}</div>` : ''}${reqs}
-    </div>
-    <div class="tf-dr">${mods || '<p class="quiet">No modifiers.</p>'}${affix}${d.note ? `<p class="tf-note">Seller's note: <b>${esc(d.note)}</b></p>` : ''}</div>
-  </div>`;
 }
 function tfButtonHtml(l, v, instant) {
   const live = l.live ? ` data-live="${esc(l.live)}"` : '';
@@ -275,14 +281,38 @@ function tfButtonHtml(l, v, instant) {
   if (l.whisper && l.status !== 'offline') return `<button type="button" data-tfact="whisper" data-tfid="${esc(l.id)}"${live}${v.canType ? '' : ' title="The app cannot type in the game on this PC right now"'}>${l.asked ? 'Ask again' : 'Whisper'}</button>`;
   return '<span class="tq-wait">no whisper</span>';
 }
+// One listing with the whole item (the owner's pick of three layouts, 0.72): the picture with its
+// sockets, then what it is and every modifier with its tier, then the price and the button.
 function tfRowHtml(l, v, d, now, names) {
   const instant = l.status === 'instant';
   const mark = l.bait ? ['bad', 'likely bait'] : l.asked ? ['wait', `${instant ? 'travelled' : 'whispered'} ${span(now - l.asked)} ago`] : instant ? ['ok', 'instant buyout'] : l.status === 'afk' ? ['', 'AFK'] : l.status === 'offline' ? ['', 'offline'] : ['', ''];
-  const sub = [names ? names[l.live] : '', l.chaos != null && l.price && !/^(chaos|div)/i.test(l.price.currency) ? TradeCard.chaosText(l.chaos, d) : '', l.seller, l.live ? `came in ${span(now - l.at)} ago` : l.listedAt ? `listed ${span(now - l.listedAt)} ago` : '', l.itemLevel ? `item level ${l.itemLevel}` : '', l.corrupted ? 'corrupted' : ''].filter(Boolean).join(' · ');
-  const open = tf.open === l.id;
-  return `<div class="tw-row tf-row${l.bait ? ' dim' : ''}${l.live && now - l.at < 60000 ? ' fresh' : ''}"><b class="tw-price">${l.price ? `${esc(tfAmount(l.price.amount))} ${esc(l.price.currency)}` : 'no price'}</b>
-    <button type="button" class="tf-open" data-tfact="unfold" data-tfid="${esc(l.id)}" aria-expanded="${open}"><span class="it sm">${l.icon ? `<img src="${esc(l.icon)}" alt="" loading="lazy">` : ''}</span><span class="tq-main"><b>${esc(l.name || l.base || 'Item')}</b><span>${esc(sub)}</span></span></button>
-    ${mark[1] ? `<i class="${mark[0]}">${esc(mark[1])}</i>` : ''}${tfButtonHtml(l, v, instant)}</div>${open ? tfDetailHtml(l) : ''}`;
+  const x = l.detail || {};
+  const rarity = x.rarity || '';
+  const [name, base] = x.name ? [x.name, x.base || l.base] : [l.name || l.base || 'Item', ''];
+  const a = x.affixes;
+  const open = a ? [a.prefixes < a.max ? `${a.max - a.prefixes} prefix${a.max - a.prefixes > 1 ? 'es' : ''}` : '', a.suffixes < a.max ? `${a.max - a.suffixes} suffix${a.max - a.suffixes > 1 ? 'es' : ''}` : ''].filter(Boolean).join(', ') : '';
+  const about = [rarity ? rarity.charAt(0).toUpperCase() + rarity.slice(1) : '', x.ilvl || l.itemLevel ? `item level ${x.ilvl || l.itemLevel}` : '', x.stack ? `stack of ${x.stack}` : '']
+    .concat((x.props || []).slice(0, 4).map(([k, val, up]) => `<span class="${up ? 'up' : ''}">${esc(k)} <b>${esc(val)}</b></span>`)).filter(Boolean);
+  const marks = (x.influences || []).map((m) => `<span class="tf-mark infl">${esc(m)}</span>`).concat((x.flags || []).map((m) => `<span class="tf-mark${m === 'Corrupted' ? ' bad' : m === 'Fractured' || m === 'Synthesised' ? ' gold' : ''}">${esc(m)}</span>`)).join('');
+  const dps = x.dps ? `<p class="tf-dps">Damage per second <b>${esc(x.dps.dps)}</b> <span>physical ${esc(x.dps.pdps)} · elemental ${esc(x.dps.edps)}${x.dps.cdps ? ` · chaos ${esc(x.dps.cdps)}` : ''}</span></p>` : '';
+  const foot = [x.note ? `Seller's note: <b>${esc(x.note)}</b>` : '', (x.reqs || []).length ? `Requires ${x.reqs.map(([k, val]) => `${esc(k)} <b>${esc(val)}</b>`).join(', ')}` : ''].filter(Boolean);
+  const price = l.price ? `<p class="tf-price"><b>${esc(tfAmount(l.price.amount))}</b>${tfCoin(l.price.currency, v.coins)}</p>${l.chaos != null && !/^(chaos|div)/i.test(l.price.currency) ? `<p class="tf-eq">${esc(TradeCard.chaosText(l.chaos, d))}</p>` : ''}` : '<p class="tf-price none">no price</p>';
+  const who = [names ? names[l.live] : '', l.seller, l.live ? `came in ${span(now - l.at)} ago` : l.listedAt ? `listed ${span(now - l.listedAt)} ago` : ''].filter(Boolean);
+  return `<article class="tf-card${l.bait ? ' dim' : ''}${l.live && now - l.at < 60000 ? ' fresh' : ''}">
+    ${tfArtHtml(l)}
+    <div class="tf-body">
+      <p class="tf-name r-${esc(rarity || 'normal')}"><b>${esc(name)}</b>${base ? `<span>${esc(base)}</span>` : ''}</p>
+      <p class="tf-about">${about.map((t) => (t.startsWith('<') ? t : esc(t))).join('<i>·</i>')}${open ? `<i>·</i><span class="open">open: ${esc(open)}</span>` : ''}</p>
+      ${marks ? `<p class="tf-marks">${marks}</p>` : ''}${dps}
+      ${(x.mods || []).length ? `<div class="tf-mods">${tfModsHtml(x)}</div>` : ''}
+      ${foot.length ? `<p class="tf-extra">${foot.join('<i>·</i>')}</p>` : ''}
+    </div>
+    <div class="tf-buy">
+      <div>${price}</div>
+      <div class="tf-seller"><p>${who.map(esc).join('<br>')}</p>${mark[1] ? `<span class="tf-st ${mark[0]}">${esc(mark[1])}</span>` : ''}</div>
+      ${tfButtonHtml(l, v, instant)}
+    </div>
+  </article>`;
 }
 function tfBulkRowHtml(l, v, now) {
   const mark = l.asked ? ['wait', `whispered ${span(now - l.asked)} ago`] : l.status === 'afk' ? ['', 'AFK'] : l.status === 'offline' ? ['', 'offline'] : ['', ''];
@@ -305,7 +335,7 @@ function tfSortHtml() {
 function tfDrawResults() {
   const v = tf.view, box = $('tf-results');
   const live = tf.show === 'live' && v && v.live;
-  const key = [tf.rev, tf.open, tf.busy, tf.error, tf.show, tf.formKey, state && state.trade ? state.trade.divine : 0, Math.floor(Date.now() / 30000)].join('|');
+  const key = [tf.rev, tf.busy, tf.error, tf.show, tf.formKey, state && state.trade ? state.trade.divine : 0, Math.floor(Date.now() / 30000)].join('|');
   if (key === tf.drawn) return;
   tf.drawn = key;
   const err = tf.error ? `<p class="td-note neg">${esc(tf.error)}</p>` : '';
@@ -334,7 +364,7 @@ function tfDrawResults() {
     ${err}${unknown}
     <div class="tw-rows tf-list">${rows || '<p class="empty">Nothing like it is listed. Take a stat or a filter out, or widen a number.</p>'}
       ${l.left ? `<div class="tf-more"><button type="button" data-tfact="more"${tf.busy ? ' disabled' : ''}>${tf.busy === 'more' ? 'Reading…' : `Show ${Math.min(10, l.left)} more`}</button><span class="quiet">${l.listings.length} of ${l.listings.length + l.left} read${l.total > l.listings.length + l.left ? '; the trade site hands out the first 100 of a search' : ''}</span></div>` : ''}</div>
-    <p class="quiet tw-foot">One whisper or one trip per click.${bulk ? '' : ' Click a listing to see the whole item.'}</p>`);
+    <p class="quiet tw-foot">One whisper or one trip per click.</p>`);
 }
 
 function renderFind() {
@@ -375,7 +405,7 @@ function tfFilterInput(el) {
   const n = el.closest('details') && el.closest('details').querySelector('.tf-n');
   if (n) n.textContent = tfCount(g) || '';
 }
-function tfSearch() { tfSugClose(); tf.open = ''; tf.show = 'search'; tf.liveKey = ''; tfAsk({ op: 'search', form: tf.form }, 'search'); }
+function tfSearch() { tfSugClose(); tf.show = 'search'; tf.liveKey = ''; tfAsk({ op: 'search', form: tf.form }, 'search'); }
 $('trade-find').addEventListener('submit', (e) => { if (e.target.id !== 'tf-form') return; e.preventDefault(); tfSearch(); });
 $('trade-find').addEventListener('input', (e) => {
   const el = e.target, d = el.dataset;
@@ -435,7 +465,6 @@ $('trade-find').addEventListener('click', async (e) => {
   else if (what === 'ungroup') { tf.form.groups.splice(Number(b.dataset.g), 1); if (tf.form.sort && tf.form.sort.by !== 'price') tf.form.sort = { by: 'price', dir: 'asc' }; tfKeep(); tfDrawForm(); }
   else if (what === 'unstat') { const g = tf.form.groups[Number(b.dataset.g)]; if (g) g.stats.splice(Number(b.dataset.s), 1); tfKeep(); tfDrawForm(); }
   else if (what === 'unbulk') { tf.form.bulk[b.dataset.side].splice(Number(b.dataset.i), 1); tfKeep(); tfDrawForm(); }
-  else if (what === 'unfold') { tf.open = tf.open === id ? '' : id; tfDrawResults(); }
   else if (what === 'loadlive') { const l = tf.view.live.searches.find((x) => x.key === b.dataset.key); if (l && l.form) { tf.form = { ...TF_BLANK(), ...JSON.parse(JSON.stringify(l.form)) }; tfKeep(); tfDrawForm(true); } }
   else if (what === 'live') { if (!tfSigned()) { tf.error = 'Live search needs the sign-in to the trade site, as on the website. Sign in at the bottom left.'; tf.drawn = ''; tfDrawResults(); return; } const r = await tfAsk({ op: 'live', form: tf.form }, 'live'); if (r) { tf.show = 'live'; tf.liveKey = ''; renderFind(); } }
   else if (what === 'unlive' || what === 'relive') tfAsk({ op: what, key: b.dataset.key });

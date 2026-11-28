@@ -693,31 +693,11 @@ tr.detail .snap figcaption { margin-top: 2px; }
 .tf-list { border-top: 1px solid var(--line); }
 .tf-row { padding: 6px 0; }
 .tf-row.fresh { box-shadow: inset 3px 0 0 var(--moss); padding-left: 8px; }
-.tf-row > .tf-open { flex: 1 1 auto; }
 .tf-bulk > .tq-main { flex: 1 1 auto; min-width: 0; padding: 4px 6px; }
-.tf-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 4px 6px; border: 0; background: none; box-shadow: none; text-align: left; font-weight: 400; border-radius: var(--r-sm); }
-.tf-open:hover { background: color-mix(in srgb, var(--bone) 4%, transparent); border: 0; }
-/* the whole item, unfolded under its listing */
-.tf-detail { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); gap: 22px; margin: 2px 0 10px 96px; padding: 14px 16px; border-radius: var(--r-md); background: color-mix(in srgb, var(--bone) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; }
-.tf-detail p { margin: 0; }
-.tf-dl { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.tf-dn { display: flex; flex-direction: column; line-height: 1.3; } .tf-dn b { font-size: 14.5px; font-weight: 650; } .tf-dn span { color: var(--soft); }
-.tf-ds { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; color: var(--ash); font-size: 12.5px; }
-.tf-socks { display: inline-flex; gap: 6px; } .tf-socks .grp { display: inline-flex; align-items: center; }
-.tf-socks i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, black 40%, transparent); }
-.tf-socks b { width: 5px; height: 2px; background: var(--ash); }
-.tf-socks .s-r { background: var(--blood); } .tf-socks .s-g { background: var(--moss); } .tf-socks .s-b { background: var(--portal); } .tf-socks .s-w { background: var(--bone); } .tf-socks .s-a, .tf-socks .s-d { background: var(--ash); }
 .tf-marks { display: flex; flex-wrap: wrap; gap: 4px; }
 .tf-mark { font-size: 11.5px; padding: 1px 7px; border-radius: 6px; color: var(--soft); background: color-mix(in srgb, var(--bone) 7%, transparent); }
 .tf-mark.bad { color: var(--blood); background: color-mix(in srgb, var(--blood) 12%, transparent); }
 .tf-mark.gold, .tf-mark.infl { color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
-.tf-props { display: flex; flex-direction: column; border-top: 1px solid var(--line); padding-top: 6px; }
-.tf-pr { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; color: var(--ash); }
-.tf-pr b { color: var(--bone); font-weight: 600; font-variant-numeric: tabular-nums; } .tf-pr b.up { color: var(--portal); }
-.tf-pr.dps { margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--line); } .tf-pr.dps b { color: var(--gold); }
-.tf-pr.sub { font-size: 12px; padding-top: 0; } .tf-pr.sub b { color: var(--soft); font-weight: 500; }
-.tf-req { color: var(--ash); font-size: 12.5px; } .tf-req b { color: var(--soft); font-weight: 600; }
-.tf-dr { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .tf-mh { margin: 6px 0 2px !important; font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); }
 .tf-mh:first-child { margin-top: 0 !important; }
 .tf-mod { display: grid; grid-template-columns: 46px 24px minmax(0, 1fr) auto minmax(0, 130px); align-items: baseline; gap: 8px; padding: 2px 0; line-height: 1.45; }
@@ -732,7 +712,54 @@ tr.detail .snap figcaption { margin-top: 2px; }
 .tf-mn { color: var(--faint); font-size: 12px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
 .tf-aff { margin-top: 8px !important; padding-top: 7px; border-top: 1px solid var(--line); color: var(--ash); font-size: 12.5px; } .tf-aff b { color: var(--soft); font-weight: 600; } .tf-aff .open { color: var(--moss); }
 .tf-note { color: var(--ash); font-size: 12.5px; margin-top: 4px !important; } .tf-note b { color: var(--soft); font-weight: 500; }
-@media (max-width: 1100px) { .tf-detail { grid-template-columns: 1fr; margin-left: 0; } }
+/* One listing with the whole item (0.72, the owner's pick of three layouts): the item's picture
+   with its sockets, what it is with every modifier and its tier, the price and the button. Socket
+   and link colours are the game's own (as in check.css), the same in every theme. */
+.tf-list:has(.tf-card) { border-top: 0; }
+.tf-card { display: grid; grid-template-columns: 96px minmax(0, 1fr) 190px; gap: 20px; margin-top: 10px; padding: 16px 18px; border-radius: var(--r-lg); background: var(--slab); box-shadow: inset 0 0 0 1px var(--line); }
+.tf-card:first-child { margin-top: 4px; }
+.tf-card.fresh { box-shadow: inset 3px 0 0 var(--moss), inset 0 0 0 1px var(--line); }
+.tf-card.dim .tf-art, .tf-card.dim .tf-body { opacity: 0.6; }
+.tf-card p { margin: 0; }
+.tf-art { position: relative; align-self: start; display: grid; place-items: center; width: 96px; height: 128px; border-radius: var(--r-md); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--bone) 6%, var(--slab)), var(--deep) 78%); }
+.tf-art.h1 { height: 64px; } .tf-art.h2 { height: 96px; } .tf-art.h4 { height: 168px; }
+.tf-art img { max-width: 84%; max-height: 88%; object-fit: contain; filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--deep) 85%, transparent)); }
+.tf-sk { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; --s: 24px; --g: 8px; --rim: 1.5px; --bar: 9px; grid-template-columns: repeat(var(--cols), var(--s)); grid-auto-rows: var(--s); gap: var(--g); }
+.tf-sk.c1 { --cols: 1; } .tf-sk.c2 { --cols: 2; }
+.tf-sk i { --hi: #fff; --mid: #bbb; --lo: #444; position: relative; border-radius: 50%; background: radial-gradient(circle at 34% 26%, var(--hi) 0, var(--mid) 45%, var(--lo) 88%, #0b0a09 100%); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
+.tf-sk i::before { content: ""; position: absolute; inset: 22%; z-index: 3; border-radius: 50%; background: radial-gradient(circle at 45% 38%, #4d3828, #2b1d13 65%, #1a110b); box-shadow: 0 0 0 var(--rim) #d9b260, 0 0 0 calc(var(--rim) + 1px) rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(0, 0, 0, 0.8); }
+.tf-sk i.none { visibility: hidden; }
+.tf-sk i.s-r { --hi: #ff9a88; --mid: #c42a1c; --lo: #5c0c06; } .tf-sk i.s-g { --hi: #c6f59a; --mid: #4fa52b; --lo: #17450b; }
+.tf-sk i.s-b { --hi: #a9b8ff; --mid: #4357c4; --lo: #141d5c; } .tf-sk i.s-w { --hi: #f2f0ea; --mid: #a9a59c; --lo: #45423c; }
+.tf-sk i.s-a { --hi: #7d828c; --mid: #33363d; --lo: #0f1013; } .tf-sk i.s-d { --hi: #fff0c4; --mid: #b39a5c; --lo: #43361a; }
+.tf-sk i.lr::after, .tf-sk i.ll::after, .tf-sk i.ld::after { content: ""; position: absolute; z-index: 2; background: linear-gradient(180deg, #fff0b8, #d8a63e 45%, #7a5216); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7)); clip-path: polygon(0 30%, 38% 30%, 50% 0, 62% 30%, 100% 30%, 100% 70%, 62% 70%, 50% 100%, 38% 70%, 0 70%); }
+.tf-sk i.lr::after { left: 50%; top: 50%; width: calc(var(--s) + var(--g)); height: var(--bar); margin-top: calc(var(--bar) / -2); }
+.tf-sk i.ll::after { right: 50%; top: 50%; width: calc(var(--s) + var(--g)); height: var(--bar); margin-top: calc(var(--bar) / -2); }
+.tf-sk i.ld::after { top: 50%; left: 50%; width: var(--bar); height: calc(var(--s) + var(--g)); margin-left: calc(var(--bar) / -2); background: linear-gradient(90deg, #fff0b8, #d8a63e 45%, #7a5216); clip-path: polygon(30% 0, 70% 0, 70% 38%, 100% 50%, 70% 62%, 70% 100%, 30% 100%, 30% 62%, 0 50%, 30% 38%); }
+.tf-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 13px; }
+.tf-name { display: flex; flex-direction: column; line-height: 1.25; }
+.tf-name b { font-size: 16px; font-weight: 650; }
+.tf-name span { color: var(--soft); font-size: 13px; }
+.tf-name.r-rare b { color: color-mix(in srgb, var(--gold) 55%, var(--bone)); } .tf-name.r-unique b { color: var(--gold); }
+.tf-name.r-magic b { color: var(--portal); } .tf-name.r-gem b { color: var(--moss); }
+.tf-about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; color: var(--ash); font-size: 12.5px; }
+.tf-about i, .tf-extra i { font-style: normal; margin: 0 7px; color: var(--faint); }
+.tf-about b { color: var(--bone); font-weight: 600; font-variant-numeric: tabular-nums; } .tf-about .up b { color: var(--portal); }
+.tf-about .open { color: var(--moss); }
+.tf-dps { color: var(--ash); font-size: 12.5px; } .tf-dps b { color: var(--gold); font-weight: 700; } .tf-dps span { margin-left: 6px; color: var(--faint); }
+.tf-mods { display: flex; flex-direction: column; gap: 1px; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
+.tf-mods .tf-mod { font-size: 13.5px; }
+.tf-extra { display: block; color: var(--ash); font-size: 12px; margin-top: 2px !important; } .tf-extra b { color: var(--soft); font-weight: 500; }
+.tf-buy { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: 12px; padding-left: 18px; border-left: 1px solid var(--line); text-align: right; }
+.tf-price { display: inline-flex; align-items: center; gap: 6px; } .tf-price b { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.tf-price.none { color: var(--ash); font-size: 13px; }
+.tf-coin { width: 28px; height: 28px; object-fit: contain; } .tf-cw { color: var(--soft); font-size: 13px; font-weight: 600; }
+.tf-eq { color: var(--ash); font-size: 12px; margin-top: 2px !important; }
+.tf-seller { color: var(--ash); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.tf-st { display: table; margin: 6px 0 0 auto; font-size: 11.5px; padding: 1px 8px; border-radius: 99px; color: var(--ash); background: color-mix(in srgb, var(--bone) 6%, transparent); }
+.tf-st.ok { color: var(--moss); background: color-mix(in srgb, var(--moss) 12%, transparent); } .tf-st.bad { color: var(--blood); background: color-mix(in srgb, var(--blood) 13%, transparent); } .tf-st.wait { color: var(--gold); background: color-mix(in srgb, var(--gold) 13%, transparent); }
+.tf-buy button { min-width: 112px; }
+@media (max-width: 1100px) { .tf-card { grid-template-columns: 80px minmax(0, 1fr); } .tf-art { width: 80px; height: 108px; } .tf-buy { grid-column: 1 / -1; flex-direction: row; align-items: center; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--line); text-align: left; } }
 .tf-more { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 /* history */
 .tx-ledger { overflow: hidden; }
