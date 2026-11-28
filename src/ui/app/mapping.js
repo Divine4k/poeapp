@@ -208,7 +208,7 @@ function readNote(c) {
 }
 function snapTip(c, divine) {
   if (c.carried) return `${c.name ? `${c.name} ×${c.qty}` : 'Single item'}: taken into the map with you, not loot. Click if it is loot from this map.`;
-  if (c.status === 'item' || c.status === 'remembered') return `${c.name} ×${c.qty}${c.each ? `: ${fmtValue(c.total, divine)}` : ', no price'}${c.carriedQty ? `. ${c.carriedQty} of these were taken into the map with you` : ''}.${readNote(c)}`;
+  if (c.status === 'item' || c.status === 'remembered') return `${c.name} ×${c.qty}${c.each ? `: ${fmtValue(c.total, divine)}` : ', no price'}${c.carriedQty ? `. ${c.carriedQty} of these were taken into the map with you` : ''}.${c.status === 'remembered' ? ' A tooltip was over this slot in that read, so the item seen there before was used.' : ''}${readNote(c)}`;
   if (c.status === 'unknown') return `Not recognised, stack of ${c.qty}.${readNote(c)}`;
   if (c.status === 'ignored') return 'Ignored by you';
   return 'No stack number, so not counted (gear, gems and other single items)';
@@ -224,6 +224,10 @@ function setInvPhoto(on) {
   try { localStorage.setItem('invPhoto', invPhoto ? '1' : ''); } catch (_) { /* not kept */ }
 }
 const drawnSlot = (c) => !invPhoto && !!c.icon && (c.status === 'item' || c.status === 'remembered') && c.how !== 'doubt';
+// A slot drawn from data shows the item as it was clearly read before; that a tooltip was over
+// it at that moment is a small gold dot in its corner (`was-covered`), not the gold frame,
+// which stays for Photo view, where the picture itself may show the tooltip.
+const shownStatus = (c, drawn) => (drawn && c.status === 'remembered' ? 'item was-covered' : c.status);
 const drawnInner = (c) => `<img src="${esc(c.icon)}" alt="" loading="lazy">${c.qty > 1 ? `<b>${c.qty}</b>` : ''}`;
 
 // Trips that brought nothing new whose picture was opened anyway ("<run>:<trip>").
@@ -255,11 +259,11 @@ function snapHtml(data, compact, divine) {
         // Dimmed: one click counts it as loot after all.
         const what = c.name ? `${c.carriedQty > 1 ? `${c.carriedQty} ` : ''}${c.name}` : 'this item';
         const d = drawnSlot(c);
-        cells += `<i class="${esc(c.status)} carried fixable${d ? ' drawn' : ''}" data-act="markLoot" data-id="snap:${t.trip}:${c.cell}" data-run="${esc(data.runId)}" data-confirm="${esc(`Count ${what} as loot from this map?`)}" title="${esc(snapTip(c, divine))}">${d ? drawnInner(c) : ''}</i>`;
+        cells += `<i class="${esc(shownStatus(c, d))} carried fixable${d ? ' drawn' : ''}" data-act="markLoot" data-id="snap:${t.trip}:${c.cell}" data-run="${esc(data.runId)}" data-confirm="${esc(`Count ${what} as loot from this map?`)}" title="${esc(snapTip(c, divine))}">${d ? drawnInner(c) : ''}</i>`;
         continue;
       }
       const d = c && drawnSlot(c);
-      cells += c ? `<i class="${esc(c.status)}${c.carried ? ' carried' : ''}${fixable ? ' fixable' : ''}${d ? ' drawn' : ''}"${fixable ? ` data-fix="snap:${t.trip}:${c.cell}" data-run="${esc(data.runId)}"` : ''} title="${esc(snapTip(c, divine))}${fixable ? ' Click to correct.' : ''}">${d ? drawnInner(c) : ''}</i>` : '<i></i>';
+      cells += c ? `<i class="${esc(shownStatus(c, d))}${c.carried ? ' carried' : ''}${fixable ? ' fixable' : ''}${d ? ' drawn' : ''}"${fixable ? ` data-fix="snap:${t.trip}:${c.cell}" data-run="${esc(data.runId)}"` : ''} title="${esc(snapTip(c, divine))}${fixable ? ' Click to correct.' : ''}">${d ? drawnInner(c) : ''}</i>` : '<i></i>';
     }
     const brought = t.cells.some((c) => c.carried);
     const which = total > 1 ? `Inventory ${n} of ${total}${compact && n === total ? ' (latest)' : ''}, ` : 'Inventory ';
@@ -442,7 +446,7 @@ function invGridHtml(data, trip, run) {
       continue;
     }
     const d = drawnSlot(c);
-    html += `<i class="sk ${d ? 'drawn' : `pic ${pos}`} ${esc(c.status)}${fixable ? ' fixable' : ''}"${fixable ? ` data-fix="snap:${trip.trip}:${c.cell}" data-run="${esc(run.id)}"` : ''} title="${tip}${fixable ? ' Click to correct.' : ''}">${d ? drawnInner(c) : ''}</i>`;
+    html += `<i class="sk ${d ? 'drawn' : `pic ${pos}`} ${esc(shownStatus(c, d))}${fixable ? ' fixable' : ''}"${fixable ? ` data-fix="snap:${trip.trip}:${c.cell}" data-run="${esc(run.id)}"` : ''} title="${tip}${fixable ? ' Click to correct.' : ''}">${d ? drawnInner(c) : ''}</i>`;
   }
   return html;
 }

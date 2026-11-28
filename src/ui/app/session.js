@@ -58,7 +58,7 @@ function snapLegend(data) {
   const entry = (cls, count, label, tip) => `<li class="${cls}${count ? '' : ' none'}" title="${tip}"><b>${count}</b> ${label}</li>`;
   return `<ul class="legend row">
       ${entry('item', n.item, 'recognised', 'Read and priced')}
-      ${entry('remembered', n.remembered, 'covered', 'Hidden by a tooltip in that read, so the last known value was used')}
+      ${entry(invPhoto ? 'remembered' : 'remembered dot', n.remembered, 'covered', 'Hidden by a tooltip in that read, so the item seen there before was used')}
       ${entry('unknown', n.unknown, 'not recognised', 'Has a stack number but no known picture. Hover it in game and press the check key to name it')}
       ${entry('skipped', n.other, 'not counted', 'Single items the app has no picture for, such as gear and gems, or items you ignored')}
       ${entry('carried', n.carried, 'taken in with you', 'Already in your inventory when the map started, so not loot')}
