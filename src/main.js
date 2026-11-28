@@ -278,9 +278,6 @@ function withIcons(summary, full) {
     r.lootCount = r.loot.length;
     if (!full) { delete r.loot; delete r.seen; }
   }
-  // The currencies' own pictures, shown in place of "c" and "div" beside values.
-  const iconOf = (name) => { const e = prices.get(name); return (e && e.icon) || null; };
-  summary.coins = { chaos: iconOf('Chaos Orb'), divine: iconOf('Divine Orb') };
   return summary;
 }
 // Sessions saved before strategies existed, or whose strategy is gone, belong to the first one.

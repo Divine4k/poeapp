@@ -230,15 +230,6 @@ const drawnSlot = (c) => !invPhoto && !!c.icon && (c.status === 'item' || c.stat
 const shownStatus = (c, drawn) => (drawn && c.status === 'remembered' ? 'item was-covered' : c.status);
 const drawnInner = (c) => `<img src="${esc(c.icon)}" alt="" loading="lazy">${c.qty > 1 ? `<b>${c.qty}</b>` : ''}`;
 
-// A value with the currency's own picture in place of "c" or "div" (falls back to the words).
-function coinValue(chaos) {
-  const divine = state.summary.divine || 0, coins = state.summary.coins || {};
-  const asDiv = divine > 0 && Math.abs(chaos) >= divine;
-  const text = fmtValue(chaos, divine).replace(/\s?(div|c)$/, '');
-  const url = asDiv ? coins.divine : coins.chaos;
-  return url ? `${text}<img class="coin" src="${esc(url)}" alt="${asDiv ? 'divine' : 'chaos'}">` : fmtValue(chaos, divine);
-}
-
 // Trips that brought nothing new whose picture was opened anyway ("<run>:<trip>").
 const openTrips = new Set();
 const nothingNew = (t) => t.cells.length > 0 && t.cells.every((c) => c.carried);
@@ -526,7 +517,7 @@ function renderNow() {
     : run.items.map((l) => `<li class="${divine && l.chaos >= divine ? 'top' : ''}">
         <span class="it">${l.icon ? `<img src="${esc(l.icon)}" alt="" loading="lazy">` : ''}</span>
         <span class="nm"><b>${esc(l.name)}</b><small><span class="q">×${l.qty}</span>${l.byHand ? ' · added by hand' : ''}${l.chaos > 0 && l.qty > 1 ? ` · ${fmtValue(l.chaos / l.qty)} each` : ''}</small></span>
-        <span class="val ${l.chaos > 0 ? '' : 'dim'}">${l.chaos > 0 ? coinValue(l.chaos) : 'no price'}</span>
+        <span class="val ${l.chaos > 0 ? '' : 'dim'}">${l.chaos > 0 ? fmtValue(l.chaos) : 'no price'}</span>
         <button type="button" class="link x" data-act="removeLootName" data-run="${esc(run.id)}" data-name="${esc(l.name)}" title="Remove from this map's loot" aria-label="Remove ${esc(l.name)}">×</button></li>`).join('');
   setHtml($('feed'), html);
   renderItems();

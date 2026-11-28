@@ -399,9 +399,6 @@ tr.detail b { color: var(--bone); font-weight: 500; }
 /* How many, on a darker field of its own so it reads clearly (the owner's choice). */
 .loot2 .nm small .q { display: inline-block; margin: 1px 1px 0 0; padding: 0 5px; border-radius: 4px; background: color-mix(in srgb, var(--deep) 80%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bone) 7%, transparent); color: var(--bone); font-weight: 600; font-variant-numeric: tabular-nums; }
 .loot2 .val { font-weight: 650; font-size: 13.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-/* The value on a darker field like the amount, with the currency's picture after it. */
-.loot2 .val:not(.dim) { display: inline-flex; align-items: center; gap: 3px; justify-self: end; padding: 2px 4px 2px 8px; border-radius: 6px; background: color-mix(in srgb, var(--deep) 80%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bone) 7%, transparent); }
-.loot2 .val .coin { width: 18px; height: 18px; object-fit: contain; }
 .loot2 li.top .val { color: var(--gold); }
 .loot2 .val.dim { color: var(--ash); font-weight: 500; }
 .loot2 .x { font-size: 15px; line-height: 1; opacity: 0; padding: 0; }
