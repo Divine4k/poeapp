@@ -102,7 +102,7 @@
       ],
     },
     inventoryRev: 1,
-    summary: { now, startedAt: runs[0].startedAt, currentId: 'r4', away: false, location: {}, divine: 212, runs, totals, clock: { ms: 24 * 60000, running: true, paused: false, leftAt: null, idleMs: 300000 } },
+    summary: { now, startedAt: runs[0].startedAt, currentId: 'r4', away: false, location: {}, divine: 212, coins: { chaos: dot('#c9a227'), divine: dot('#e8dcc0') }, runs, totals, clock: { ms: 24 * 60000, running: true, paused: false, leftAt: null, idleMs: 300000 } },
     sessions: [
       { id: 's2', strategyId: 'st1', startedAt: now - 26 * 3600000, endedAt: now - 24 * 3600000, divine: 205, totals: { ...totals, maps: 3, net: 1890, netPerHour: 945, elapsedMs: 2 * 3600000 } },
       { id: 's1', strategyId: 'st2', startedAt: now - 51 * 3600000, endedAt: now - 50 * 3600000, divine: 198, totals: { ...totals, maps: 3, net: -40, netPerHour: -40, elapsedMs: 3600000 } },
