@@ -240,7 +240,7 @@ function tfSocketsHtml(text) {
 function tfTierHtml(m) {
   const has = m.tier !== undefined && m.tier !== null && m.tier !== '';
   const tip = has ? `${m.parts ? `Two modifiers: ${m.parts.map((x) => `${x.side || 'tier'} ${x.tier} ${x.name}`).join(' and ')}` : ''}${m.level ? `${m.parts ? '; ' : ''}from item level ${m.level}` : ''}` : '';
-  return `<span class="tf-side">${m.side ? (m.side === 'prefix' ? 'Prefix' : 'Suffix') : ''}</span><span class="tf-tier${has && +m.tier <= 2 ? ` t${+m.tier}` : ''}"${tip ? ` title="${esc(tip)}"` : ''}>${has ? `Tier ${esc(m.tier)}` : ''}</span>`;
+  return `<span class="tf-side">${m.side ? (m.side === 'prefix' ? 'Prefix' : 'Suffix') : ''}</span><span class="tf-tier${has && +m.tier <= 2 ? ` t${+m.tier}` : ''}"${tip ? ` title="${esc(tip)}"` : ''}>${has ? `T${esc(m.tier)}` : ''}</span>`;
 }
 function tfDetailHtml(l) {
   const d = l.detail || {};
