@@ -256,7 +256,7 @@ function tfArtHtml(l) {
     }
     sk = `<span class="tf-sk c${cols}">${sk}</span>`;
   }
-  return `<span class="tf-art w${w} h${h}"${l.sockets ? ` title="Sockets ${esc(l.sockets)}"` : ''}>${l.icon ? `<img src="${esc(l.icon)}" alt="" loading="lazy">` : ''}${sk}</span>`;
+  return `<span class="tf-art w${w} h${h}"${l.sockets ? ` title="Sockets ${esc(l.sockets)}"` : ''}><span class="tf-pic">${l.icon ? `<img src="${esc(l.icon)}" alt="" loading="lazy">` : ''}${sk}</span></span>`;
 }
 // A currency's picture, or its name where the picture is not known.
 function tfCoin(id, coins) {
