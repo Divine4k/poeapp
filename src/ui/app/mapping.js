@@ -516,7 +516,7 @@ function renderNow() {
     ? `<li class="empty">${run ? `Open your inventory in game (${esc(state.config.inventory.key)}) and the loot shows up here.` : 'Enter a map: its loot shows up here.'}</li>`
     : run.items.map((l) => `<li class="${divine && l.chaos >= divine ? 'top' : ''}">
         <span class="it">${l.icon ? `<img src="${esc(l.icon)}" alt="" loading="lazy">` : ''}</span>
-        <span class="nm"><b>${esc(l.name)}</b><small>×${l.qty}${l.byHand ? ' · added by hand' : ''}${l.chaos > 0 && l.qty > 1 ? ` · ${fmtValue(l.chaos / l.qty)} each` : ''}</small></span>
+        <span class="nm"><b>${esc(l.name)}</b><small><span class="q">×${l.qty}</span>${l.byHand ? ' · added by hand' : ''}${l.chaos > 0 && l.qty > 1 ? ` · ${fmtValue(l.chaos / l.qty)} each` : ''}</small></span>
         <span class="val ${l.chaos > 0 ? '' : 'dim'}">${l.chaos > 0 ? fmtValue(l.chaos) : 'no price'}</span>
         <button type="button" class="link x" data-act="removeLootName" data-run="${esc(run.id)}" data-name="${esc(l.name)}" title="Remove from this map's loot" aria-label="Remove ${esc(l.name)}">×</button></li>`).join('');
   setHtml($('feed'), html);
