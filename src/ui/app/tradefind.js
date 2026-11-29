@@ -225,16 +225,8 @@ function tfDrawLive() {
   box.hidden = !html;
 }
 
-// Headings for the kinds of modifier, and socket colours by the letter the game writes.
-const TF_GROUP = { enchant: 'Enchant', scourge: 'Scourge', implicit: 'Implicit', fractured: 'Modifiers', explicit: 'Modifiers', crafted: 'Modifiers', crucible: 'Crucible', veiled: 'Veiled' };
+// Socket colours by the letter the game writes.
 const TF_SOCK = { R: 'r', G: 'g', B: 'b', W: 'w', A: 'a', D: 'd' };
-// The tier and the kind of affix, each in a column of its own, in plain words (the owner: tiers
-// shown separately, not with colour).
-function tfTierHtml(m) {
-  const has = m.tier !== undefined && m.tier !== null && m.tier !== '';
-  const tip = has ? `${m.parts ? `Two modifiers: ${m.parts.map((x) => `${x.side || 'tier'} ${x.tier} ${x.name}`).join(' and ')}` : ''}${m.level ? `${m.parts ? '; ' : ''}from item level ${m.level}` : ''}` : '';
-  return `<span class="tf-side">${m.side ? (m.side === 'prefix' ? 'Prefix' : 'Suffix') : ''}</span><span class="tf-tier${has && +m.tier <= 2 ? ` t${+m.tier}` : ''}"${tip ? ` title="${esc(tip)}"` : ''}>${has ? `T${esc(m.tier)}` : ''}</span>`;
-}
 // The item's picture as the game shows it, with its sockets and their links drawn over it, the
 // same drawing as the price check window's (check.js). sockets: "R-R-G B" as the game writes them.
 const TF_SOCKET_ORDER = { 1: [[0, 0], [0, 1], [0, 2], [0, 3]], 2: [[0, 0], [1, 0], [1, 1], [0, 1], [0, 2], [1, 2]] };
@@ -263,17 +255,6 @@ function tfCoin(id, coins) {
   const url = coins && coins[id];
   return url ? `<img class="tf-coin" src="${esc(url)}" alt="${esc(id)}" title="${esc(id)}">` : `<span class="tf-cw">${esc(id)}</span>`;
 }
-// Every modifier in the game's order, Prefix/Suffix and its tier in columns of their own.
-function tfModsHtml(d) {
-  let group = '';
-  return (d.mods || []).map((m) => {
-    const g = TF_GROUP[m.kind] || 'Modifiers';
-    const head = g !== group && g !== 'Modifiers' ? `<p class="tf-mh">${esc(g)}</p>` : (g !== group && group ? '<p class="tf-mh">Modifiers</p>' : '');
-    group = g;
-    const tag = m.kind === 'crafted' ? 'crafted' : m.kind === 'fractured' ? 'fractured' : '';
-    return `${head}<div class="tf-mod k-${esc(m.kind)}${m.cont ? ' cont' : ''}"${m.raw ? ` title="${esc(m.raw)}"` : ''}>${m.cont ? '<span class="tf-side"></span><span class="tf-tier"></span>' : tfTierHtml(m)}<span class="tf-mt">${esc(m.text)}${tag ? ` <small>${tag}</small>` : ''}</span><span class="tf-mr">${m.range ? esc(m.range) : ''}</span><span class="tf-mn">${m.name ? esc(m.name) : ''}</span></div>`;
-  }).join('');
-}
 function tfButtonHtml(l, v, instant) {
   const live = l.live ? ` data-live="${esc(l.live)}"` : '';
   if (l.travel) return `<button type="button" class="primary" data-tfact="travel" data-tfid="${esc(l.id)}"${live} title="The trade site takes you to the seller's hideout">Travel</button>`;
@@ -281,35 +262,58 @@ function tfButtonHtml(l, v, instant) {
   if (l.whisper && l.status !== 'offline') return `<button type="button" data-tfact="whisper" data-tfid="${esc(l.id)}"${live}${v.canType ? '' : ' title="The app cannot type in the game on this PC right now"'}>${l.asked ? 'Ask again' : 'Whisper'}</button>`;
   return '<span class="tq-wait">no whisper</span>';
 }
-// One listing with the whole item (the owner's pick of three layouts, 0.72): the picture with its
-// sockets, then what it is and every modifier with its tier, then the price and the button.
+// Currency names as the game writes them, for the asking price (the id when not known).
+const TF_COIN_NAMES = { chaos: 'Chaos Orb', divine: 'Divine Orb', exalted: 'Exalted Orb', alch: 'Orb of Alchemy', alt: 'Orb of Alteration', vaal: 'Vaal Orb', mirror: 'Mirror of Kalandra', fusing: 'Orb of Fusing', chance: 'Orb of Chance', chrome: 'Chromatic Orb', jewellers: "Jeweller's Orb", regal: 'Regal Orb', annul: 'Orb of Annulment', scour: 'Orb of Scouring', regret: 'Orb of Regret', gcp: "Gemcutter's Prism", blessed: 'Blessed Orb', 'awakened-sextant': 'Awakened Sextant' };
+// One modifier line of the tooltip, centred as in the game; its tag (P = prefix, S = suffix, and
+// the tier) sits at the left edge and the range it rolls in at the right, its name on hover.
+function tfTipLine(m) {
+  const has = m.tier !== undefined && m.tier !== null && m.tier !== '';
+  const tag = m.cont || !has ? '' : `<span class="tt-tag${+m.tier <= 2 ? ' top' : ''}">${m.side ? (m.side === 'prefix' ? 'P' : 'S') : 'T'}${esc(m.tier)}</span>`;
+  const tip = [m.side ? `${m.side === 'prefix' ? 'Prefix' : 'Suffix'}${has ? `, tier ${m.tier}` : ''}` : has ? `Tier ${m.tier}` : '', m.name, m.range ? `rolls ${m.range}` : '', m.level ? `from item level ${m.level}` : '',
+    m.parts ? `two modifiers: ${m.parts.map((x) => `${x.side || 'tier'} ${x.tier} ${x.name}`).join(' and ')}` : ''].filter(Boolean).join(' · ');
+  const kind = m.kind === 'crafted' ? ' (crafted)' : m.kind === 'fractured' ? ' (fractured)' : '';
+  return `<p class="tt-m k-${esc(m.kind || 'explicit')}"${tip ? ` title="${esc(tip + kind)}"` : ''}>${tag}${esc(m.text)}${m.range ? `<span class="tt-rg">${esc(m.range)}</span>` : ''}</p>`;
+}
+// The item drawn as the game's tooltip (the owner: like the trade website's, but better): a header
+// in its rarity's colour, then blocks split by lines: what it is, implicits, modifiers, the note.
+function tfTipHtml(l) {
+  const x = l.detail || {};
+  const rarity = (x.rarity || 'normal').toLowerCase();
+  const [name, base] = x.name ? [x.name, x.base && x.base !== x.name ? x.base : ''] : [l.name || l.base || 'Item', ''];
+  const blocks = [];
+  const about = (x.props || []).map(([k, v, up]) => `<p class="tt-p">${esc(k)}: <b class="${up ? 'up' : ''}">${esc(v)}</b></p>`);
+  if (x.stack) about.push(`<p class="tt-p">Stack Size: <b>${esc(x.stack)}</b></p>`);
+  if (about.length) blocks.push(about.join(''));
+  const req = (x.reqs || []).length ? `<p class="tt-p">Requires ${x.reqs.map(([k, v]) => (k === 'Level' ? `Level <b>${esc(v)}</b>` : `<b>${esc(v)}</b> ${esc(k)}`)).join(', ')}</p>` : '';
+  blocks.push(`${x.ilvl || l.itemLevel ? `<p class="tt-p">Item Level: <b>${esc(x.ilvl || l.itemLevel)}</b></p>` : ''}${req}`);
+  const mods = x.mods || [];
+  const first = mods.filter((m) => m.kind === 'enchant' || m.kind === 'implicit' || m.kind === 'scourge');
+  const rest = mods.filter((m) => !first.includes(m));
+  if (first.length) blocks.push(first.map(tfTipLine).join(''));
+  const flags = (x.influences || []).map((m) => `<p class="tt-flag infl">${esc(m)} Item</p>`).concat((x.flags || []).map((m) => `<p class="tt-flag ${m === 'Corrupted' ? 'bad' : ''}">${esc(m)}</p>`));
+  if (rest.length || flags.length) blocks.push(rest.map(tfTipLine).join('') + flags.join(''));
+  if (x.note) blocks.push(`<p class="tt-note">${esc(x.note)}</p>`);
+  return `<div class="tf-tip r-${esc(rarity)}"><header><b>${esc(name)}</b>${base ? `<span>${esc(base)}</span>` : ''}</header>${blocks.filter((b) => b).map((b) => `<div class="tt-b">${b}</div>`).join('<i class="tt-sep"></i>')}</div>`;
+}
+// One listing (0.72.3): the item's picture at its own size, the game's tooltip, and the asking price
+// with the seller and the button, as on the trade website (the owner's pick: "similar but better").
+// Under the tooltip, what the website does not say: affixes used and open, damage per second.
 function tfRowHtml(l, v, d, now, names) {
   const instant = l.status === 'instant';
   const mark = l.bait ? ['bad', 'likely bait'] : l.asked ? ['wait', `${instant ? 'travelled' : 'whispered'} ${span(now - l.asked)} ago`] : instant ? ['ok', 'instant buyout'] : l.status === 'afk' ? ['', 'AFK'] : l.status === 'offline' ? ['', 'offline'] : ['', ''];
   const x = l.detail || {};
-  const rarity = x.rarity || '';
-  const [name, base] = x.name ? [x.name, x.base || l.base] : [l.name || l.base || 'Item', ''];
   const a = x.affixes;
-  const open = a ? [a.prefixes < a.max ? `${a.max - a.prefixes} prefix${a.max - a.prefixes > 1 ? 'es' : ''}` : '', a.suffixes < a.max ? `${a.max - a.suffixes} suffix${a.max - a.suffixes > 1 ? 'es' : ''}` : ''].filter(Boolean).join(', ') : '';
-  const about = [rarity ? rarity.charAt(0).toUpperCase() + rarity.slice(1) : '', x.ilvl || l.itemLevel ? `item level ${x.ilvl || l.itemLevel}` : '', x.stack ? `stack of ${x.stack}` : '']
-    .concat((x.props || []).slice(0, 4).map(([k, val, up]) => `<span class="${up ? 'up' : ''}">${esc(k)} <b>${esc(val)}</b></span>`)).filter(Boolean);
-  const marks = (x.influences || []).map((m) => `<span class="tf-mark infl">${esc(m)}</span>`).concat((x.flags || []).map((m) => `<span class="tf-mark${m === 'Corrupted' ? ' bad' : m === 'Fractured' || m === 'Synthesised' ? ' gold' : ''}">${esc(m)}</span>`)).join('');
-  const dps = x.dps ? `<p class="tf-dps">Damage per second <b>${esc(x.dps.dps)}</b> <span>physical ${esc(x.dps.pdps)} · elemental ${esc(x.dps.edps)}${x.dps.cdps ? ` · chaos ${esc(x.dps.cdps)}` : ''}</span></p>` : '';
-  const foot = [x.note ? `Seller's note: <b>${esc(x.note)}</b>` : '', (x.reqs || []).length ? `Requires ${x.reqs.map(([k, val]) => `${esc(k)} <b>${esc(val)}</b>`).join(', ')}` : ''].filter(Boolean);
-  const price = l.price ? `<p class="tf-price"><b>${esc(tfAmount(l.price.amount))}</b>${tfCoin(l.price.currency, v.coins)}</p>${l.chaos != null && !/^(chaos|div)/i.test(l.price.currency) ? `<p class="tf-eq">${esc(TradeCard.chaosText(l.chaos, d))}</p>` : ''}` : '<p class="tf-price none">no price</p>';
-  const who = [names ? names[l.live] : '', l.seller, l.live ? `came in ${span(now - l.at)} ago` : l.listedAt ? `listed ${span(now - l.listedAt)} ago` : ''].filter(Boolean);
+  const extra = [a ? `Prefixes <b>${a.prefixes} of ${a.max}</b>` : '', a ? `Suffixes <b>${a.suffixes} of ${a.max}</b>` : '',
+    a && (a.prefixes < a.max || a.suffixes < a.max) ? `<span class="open">open: ${[a.prefixes < a.max ? `${a.max - a.prefixes} prefix${a.max - a.prefixes > 1 ? 'es' : ''}` : '', a.suffixes < a.max ? `${a.max - a.suffixes} suffix${a.max - a.suffixes > 1 ? 'es' : ''}` : ''].filter(Boolean).join(', ')}</span>` : '',
+    x.dps ? `Damage per second <b class="dps">${esc(x.dps.dps)}</b> (physical ${esc(x.dps.pdps)}, elemental ${esc(x.dps.edps)}${x.dps.cdps ? `, chaos ${esc(x.dps.cdps)}` : ''})` : ''].filter(Boolean);
+  const cur = l.price ? l.price.currency : '';
+  const ask = l.price ? `<div class="tf-ask"><small>Asking price</small><p><b>${esc(tfAmount(l.price.amount))}</b>×${tfCoin(cur, v.coins)}<span>${esc(TF_COIN_NAMES[cur] || cur)}</span></p>${l.chaos != null && !/^(chaos|div)/i.test(cur) ? `<small>about ${esc(TradeCard.chaosText(l.chaos, d))}</small>` : ''}</div>` : '<div class="tf-ask none"><small>No price</small></div>';
+  const who = [names ? names[l.live] : '', l.live ? `came in ${span(now - l.at)} ago` : l.listedAt ? `listed ${span(now - l.listedAt)} ago` : ''].filter(Boolean);
   return `<article class="tf-card${l.bait ? ' dim' : ''}${l.live && now - l.at < 60000 ? ' fresh' : ''}">
     ${tfArtHtml(l)}
-    <div class="tf-body">
-      <p class="tf-name r-${esc(rarity || 'normal')}"><b>${esc(name)}</b>${base ? `<span>${esc(base)}</span>` : ''}</p>
-      <p class="tf-about">${about.map((t) => (t.startsWith('<') ? t : esc(t))).join('<i>·</i>')}${open ? `<i>·</i><span class="open">open: ${esc(open)}</span>` : ''}</p>
-      ${marks ? `<p class="tf-marks">${marks}</p>` : ''}${dps}
-      ${(x.mods || []).length ? `<div class="tf-mods">${tfModsHtml(x)}</div>` : ''}
-      ${foot.length ? `<p class="tf-extra">${foot.join('<i>·</i>')}</p>` : ''}
-    </div>
-    <div class="tf-buy">
-      <div>${price}</div>
-      <div class="tf-seller"><p>${who.map(esc).join('<br>')}</p>${mark[1] ? `<span class="tf-st ${mark[0]}">${esc(mark[1])}</span>` : ''}</div>
+    <div class="tf-mid">${tfTipHtml(l)}${extra.length ? `<p class="tf-extra">${extra.join('<i>·</i>')}</p>` : ''}</div>
+    <div class="tf-buy">${ask}
+      <div class="tf-seller"><p><b>${esc(l.seller || '')}</b>${who.length ? `<br>${who.map(esc).join('<br>')}` : ''}</p>${mark[1] ? `<span class="tf-st ${mark[0]}">${esc(mark[1])}</span>` : ''}</div>
       ${tfButtonHtml(l, v, instant)}
     </div>
   </article>`;

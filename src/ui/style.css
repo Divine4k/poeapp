@@ -593,10 +593,44 @@ tr.detail .snap figcaption { margin-top: 2px; }
 .tf-form input[type=checkbox] { accent-color: var(--gold); width: 14px; height: 14px; margin: 0; }
 .tf-box { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 /* the two tabs on top, as the game's Search / Ignore list */
-.tf-modes { display: flex; justify-content: center; gap: 2px; border-bottom: 1px solid var(--line2); }
-.tf-modes button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; padding: 6px 16px 7px; color: var(--ash); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-.tf-modes button:hover { color: var(--bone); background: none; }
-.tf-modes button[aria-selected=true] { color: var(--gold); border-bottom-color: var(--gold); }
+/* The item as the game's tooltip (0.72.3, the owner: like the trade website's, "but better"). The
+   tooltip's colours are the game's own (rarity, magic blue, crafted, fractured, corrupted), the
+   same in every theme, as the sockets'; the header in Cinzel, the app's nearest to the game's
+   letters. Each modifier's tag (P2 = prefix tier 2) sits at its left edge, the range at its right. */
+.tf-mid { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.tf-tip { --rar: #c8c8c8; --mod: #8888ff; width: 100%; max-width: 640px; background: #060504; border: 1px solid color-mix(in srgb, var(--rar) 40%, #000); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); text-align: center; font-size: 13.5px; line-height: 1.5; }
+.tf-tip.r-magic { --rar: #8888ff; } .tf-tip.r-rare { --rar: #ffff77; } .tf-tip.r-unique { --rar: #af6025; } .tf-tip.r-gem { --rar: #1ba29b; } .tf-tip.r-currency { --rar: #aa9e82; }
+.tf-card .tf-tip header { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; height: auto; min-height: 0; margin: 0; padding: 6px 12px 7px; text-align: center; background: linear-gradient(180deg, color-mix(in srgb, var(--rar) 22%, #0d0a07), color-mix(in srgb, var(--rar) 9%, #0d0a07)); border-bottom: 1px solid color-mix(in srgb, var(--rar) 55%, #000); font-family: "Wraeclast Display", Georgia, serif; color: var(--rar); line-height: 1.3; }
+.tf-card .tf-tip header b { font-size: 16px; font-weight: 500; letter-spacing: 0.02em; } .tf-tip header span { font-size: 15px; }
+.tt-b { padding: 7px 0; }
+.tt-sep { display: block; height: 1px; margin: 0 22%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--rar) 55%, #000), transparent); }
+.tf-tip p { margin: 0; }
+.tt-p { color: #7f7f7f; } .tt-p b { color: #fff; font-weight: 500; } .tt-p b.up { color: #8888ff; }
+.tt-m { position: relative; padding: 0 64px; color: var(--mod); }
+.tt-m.k-crafted { color: #b4b4ff; } .tt-m.k-fractured { color: #a29162; } .tt-m.k-enchant { color: #b4b4ff; } .tt-m.k-veiled { color: #9c7ccf; } .tt-m.k-crucible { color: #f0c27b; }
+.tt-tag { position: absolute; left: 10px; top: 2px; min-width: 30px; padding: 0 5px; border-radius: 5px; font: 700 11px/18px var(--body); color: #9a948a; background: #1a1712; }
+.tt-tag.top { color: #1a1206; background: #d9b25f; }
+.tt-rg { position: absolute; right: 10px; top: 0; color: #5d5850; font: 11.5px/22px var(--body); font-variant-numeric: tabular-nums; }
+.tt-flag { color: #8888ff; } .tt-flag.bad { color: #d20000; } .tt-flag.infl { color: #c8c8c8; }
+.tt-note { color: #c8a96b; font-style: italic; }
+.tf-extra { margin: 0; color: var(--ash); font-size: 12px; text-align: center; }
+.tf-extra i { font-style: normal; margin: 0 7px; color: var(--faint); }
+.tf-extra b { color: var(--soft); font-weight: 600; } .tf-extra b.dps { color: var(--gold); } .tf-extra .open { color: var(--moss); }
+/* The asking price, the seller and the button, as on the trade website. */
+.tf-buy { display: flex; flex-direction: column; align-items: stretch; gap: 12px; text-align: center; }
+.tf-ask { padding: 10px 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--bone) 5%, var(--slab)); box-shadow: inset 0 0 0 1px var(--line); }
+.tf-ask small { display: block; color: var(--ash); font-size: 11.5px; }
+.tf-ask p { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; margin: 3px 0 !important; color: var(--soft); font-size: 13px; }
+.tf-ask p b { color: var(--bone); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tf-ask p span { margin-left: 2px; }
+.tf-ask.none small { font-size: 13px; }
+.tf-coin { width: 30px; height: 30px; object-fit: contain; } .tf-cw { display: none; }
+.tf-seller { color: var(--ash); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.tf-seller b { color: var(--bone); font-weight: 600; }
+.tf-st { display: table; margin: 6px auto 0; font-size: 11.5px; padding: 1px 8px; border-radius: 99px; color: var(--ash); background: color-mix(in srgb, var(--bone) 6%, transparent); }
+.tf-st.ok { color: var(--moss); background: color-mix(in srgb, var(--moss) 12%, transparent); } .tf-st.bad { color: var(--blood); background: color-mix(in srgb, var(--blood) 13%, transparent); } .tf-st.wait { color: var(--gold); background: color-mix(in srgb, var(--gold) 13%, transparent); }
+.tf-buy button { width: 100%; }
+@media (max-width: 1200px) { .tf-card { grid-template-columns: 110px minmax(0, 1fr); } .tf-buy { grid-column: 1 / -1; } .tt-m { padding: 0 46px; } .tt-rg { display: none; } }
 /* the search line: item and who sells */
 .tf-top { display: grid; grid-template-columns: minmax(0, 1fr) 182px; gap: 6px; align-items: center; }
 .tf-top > .tf-l { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ash); }
@@ -634,10 +668,7 @@ tr.detail .snap figcaption { margin-top: 2px; }
 .tf-group.off > :not(.tf-ghead), .tf-stat.off > :not(input[type=checkbox]):not(.tf-x) { opacity: .45; }
 .tf-ghead { display: grid; grid-template-columns: 14px 120px minmax(0, 1fr) 24px; align-items: center; gap: 6px; padding: 2px 4px 4px 10px; }
 .tf-ghead select { font-weight: 600; }
-.tf-stat { display: grid; grid-template-columns: 14px minmax(0, 1fr) 72px 46px 46px 24px; align-items: center; gap: 4px; min-height: 32px; padding: 0 4px 0 10px; }
-.tf-stat.w { grid-template-columns: 14px minmax(0, 1fr) 66px 40px 40px 42px 24px; }
 .tf-ref { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--soft); }
-.tf-stat input:not([type=checkbox]), .tf-stat select { padding: 4px 6px; }
 .tf-addstat { padding: 4px 4px 2px 30px; }
 .tf-addstat input { border-style: dashed; background: none; }
 .tf-addgroup { display: flex; justify-content: flex-end; padding: 8px 4px 0; }
@@ -694,37 +725,20 @@ tr.detail .snap figcaption { margin-top: 2px; }
 .tf-row { padding: 6px 0; }
 .tf-row.fresh { box-shadow: inset 3px 0 0 var(--moss); padding-left: 8px; }
 .tf-bulk > .tq-main { flex: 1 1 auto; min-width: 0; padding: 4px 6px; }
-.tf-marks { display: flex; flex-wrap: wrap; gap: 4px; }
-.tf-mark { font-size: 11.5px; padding: 1px 7px; border-radius: 6px; color: var(--soft); background: color-mix(in srgb, var(--bone) 7%, transparent); }
-.tf-mark.bad { color: var(--blood); background: color-mix(in srgb, var(--blood) 12%, transparent); }
-.tf-mark.gold, .tf-mark.infl { color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
-.tf-mh { margin: 6px 0 2px !important; font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); }
-.tf-mh:first-child { margin-top: 0 !important; }
-.tf-mod { display: grid; grid-template-columns: 46px 24px minmax(0, 1fr) auto minmax(0, 130px); align-items: baseline; gap: 8px; padding: 2px 0; line-height: 1.45; }
-.tf-side, .tf-tier { font-size: 12px; color: var(--ash); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.tf-tier { color: var(--soft); }
-.tf-tier.t1 { color: var(--gold); font-weight: 700; } .tf-tier.t2 { color: color-mix(in srgb, var(--gold) 65%, var(--soft)); }
-.tf-mod.cont { padding-top: 0; }
-.tf-mt { color: color-mix(in srgb, var(--portal) 55%, var(--bone)); } .tf-mt small { font-size: 10.5px; color: var(--ash); margin-left: 4px; }
-.tf-mod.k-implicit .tf-mt, .tf-mod.k-enchant .tf-mt, .tf-mod.k-scourge .tf-mt { color: var(--soft); }
-.tf-mod.k-crafted .tf-mt { color: color-mix(in srgb, var(--gold) 55%, var(--bone)); } .tf-mod.k-fractured .tf-mt { color: var(--gold); }
-.tf-mr { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tf-mn { color: var(--faint); font-size: 12px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
-.tf-aff { margin-top: 8px !important; padding-top: 7px; border-top: 1px solid var(--line); color: var(--ash); font-size: 12.5px; } .tf-aff b { color: var(--soft); font-weight: 600; } .tf-aff .open { color: var(--moss); }
 .tf-note { color: var(--ash); font-size: 12.5px; margin-top: 4px !important; } .tf-note b { color: var(--soft); font-weight: 500; }
 /* One listing with the whole item (0.72, the owner's pick of three layouts): the item's picture
    with its sockets, what it is with every modifier and its tier, the price and the button. Socket
    and link colours are the game's own (as in check.css), the same in every theme. */
 .tf-list:has(.tf-card) { border-top: 0; }
-.tf-card { display: grid; grid-template-columns: 124px minmax(0, 1fr) 190px; gap: 22px; margin-top: 10px; padding: 16px 18px; border-radius: var(--r-lg); background: var(--slab); box-shadow: inset 0 0 0 1px var(--line); }
+.tf-card { display: grid; grid-template-columns: 124px minmax(0, 1fr) 230px; gap: 22px; margin-top: 10px; padding: 16px 18px; border-radius: var(--r-lg); background: var(--slab); box-shadow: inset 0 0 0 1px var(--line); }
 .tf-card:first-child { margin-top: 4px; }
 .tf-card.fresh { box-shadow: inset 3px 0 0 var(--moss), inset 0 0 0 1px var(--line); }
-.tf-card.dim .tf-art, .tf-card.dim .tf-body { opacity: 0.6; }
+.tf-card.dim .tf-art, .tf-card.dim .tf-mid { opacity: 0.6; }
 .tf-card p { margin: 0; }
 /* The picture at the game's own size, as on the trade website (0.72.2; the owner found it blurry
    when blown up to fill the card in 0.72.1): one cell of the item is 47 px, so the picture is never
    scaled. The sockets sit on the cells through --cell (container units). */
-.tf-art { --w: 1; --h: 1; align-self: start; display: grid; place-items: center; min-height: 124px; padding: 14px; border-radius: var(--r-md); background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--bone) 6%, var(--slab)), var(--deep) 80%); }
+.tf-art { --w: 1; --h: 1; align-self: center; display: grid; place-items: center; padding: 6px 0; }
 .tf-art.w2 { --w: 2; } .tf-art.h2 { --h: 2; } .tf-art.h3 { --h: 3; } .tf-art.h4 { --h: 4; }
 .tf-pic { position: relative; display: grid; place-items: center; width: calc(var(--w) * 47px); height: calc(var(--h) * 47px); container-type: size; }
 .tf-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 14px color-mix(in srgb, var(--deep) 85%, transparent)); }
@@ -740,30 +754,6 @@ tr.detail .snap figcaption { margin-top: 2px; }
 .tf-sk i.lr::after { left: 50%; top: 50%; width: calc(var(--s) + var(--g)); height: var(--bar); margin-top: calc(var(--bar) / -2); }
 .tf-sk i.ll::after { right: 50%; top: 50%; width: calc(var(--s) + var(--g)); height: var(--bar); margin-top: calc(var(--bar) / -2); }
 .tf-sk i.ld::after { top: 50%; left: 50%; width: var(--bar); height: calc(var(--s) + var(--g)); margin-left: calc(var(--bar) / -2); background: linear-gradient(90deg, #fff0b8, #d8a63e 45%, #7a5216); clip-path: polygon(30% 0, 70% 0, 70% 38%, 100% 50%, 70% 62%, 70% 100%, 30% 100%, 30% 62%, 0 50%, 30% 38%); }
-.tf-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 13px; }
-.tf-name { display: flex; flex-direction: column; line-height: 1.25; }
-.tf-name b { font-size: 16px; font-weight: 650; }
-.tf-name span { color: var(--soft); font-size: 13px; }
-.tf-name.r-rare b { color: color-mix(in srgb, var(--gold) 55%, var(--bone)); } .tf-name.r-unique b { color: var(--gold); }
-.tf-name.r-magic b { color: var(--portal); } .tf-name.r-gem b { color: var(--moss); }
-.tf-about { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; color: var(--ash); font-size: 12.5px; }
-.tf-about i, .tf-extra i { font-style: normal; margin: 0 7px; color: var(--faint); }
-.tf-about b { color: var(--bone); font-weight: 600; font-variant-numeric: tabular-nums; } .tf-about .up b { color: var(--portal); }
-.tf-about .open { color: var(--moss); }
-.tf-dps { color: var(--ash); font-size: 12.5px; } .tf-dps b { color: var(--gold); font-weight: 700; } .tf-dps span { margin-left: 6px; color: var(--faint); }
-.tf-mods { display: flex; flex-direction: column; gap: 1px; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line); }
-.tf-mods .tf-mod { font-size: 13.5px; }
-.tf-extra { display: block; color: var(--ash); font-size: 12px; margin-top: 2px !important; } .tf-extra b { color: var(--soft); font-weight: 500; }
-.tf-buy { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: 12px; padding-left: 18px; border-left: 1px solid var(--line); text-align: right; }
-.tf-price { display: inline-flex; align-items: center; gap: 6px; } .tf-price b { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-.tf-price.none { color: var(--ash); font-size: 13px; }
-.tf-coin { width: 28px; height: 28px; object-fit: contain; } .tf-cw { color: var(--soft); font-size: 13px; font-weight: 600; }
-.tf-eq { color: var(--ash); font-size: 12px; margin-top: 2px !important; }
-.tf-seller { color: var(--ash); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
-.tf-st { display: table; margin: 6px 0 0 auto; font-size: 11.5px; padding: 1px 8px; border-radius: 99px; color: var(--ash); background: color-mix(in srgb, var(--bone) 6%, transparent); }
-.tf-st.ok { color: var(--moss); background: color-mix(in srgb, var(--moss) 12%, transparent); } .tf-st.bad { color: var(--blood); background: color-mix(in srgb, var(--blood) 13%, transparent); } .tf-st.wait { color: var(--gold); background: color-mix(in srgb, var(--gold) 13%, transparent); }
-.tf-buy button { min-width: 112px; }
-@media (max-width: 1100px) { .tf-card { grid-template-columns: 124px minmax(0, 1fr); } .tf-buy { grid-column: 1 / -1; flex-direction: row; align-items: center; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--line); text-align: left; } }
 .tf-more { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 /* history */
 .tx-ledger { overflow: hidden; }
